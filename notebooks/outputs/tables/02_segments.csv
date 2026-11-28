@@ -1,0 +1,5 @@
+﻿Segment,customers,recency,frequency,monetary,revenue,customer_share,revenue_share
+Core VIP,550,19.558,16.049,9937.913,5465851.9,0.127,0.624
+Active,1444,44.967,4.271,1649.983,2382574.81,0.333,0.272
+Regular,1397,58.357,1.514,391.071,546326.87,0.322,0.062
+Churned / Low-value,943,259.344,1.371,388.455,366313.07,0.218,0.042

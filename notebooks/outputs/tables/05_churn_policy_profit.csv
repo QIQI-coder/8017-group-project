@@ -1,0 +1,6 @@
+﻿policy,contacted,profit_per_customer
+contact nobody,0.0,0.0
+contact everyone,1.0,5.3959
+default threshold p >= 0.5,0.5659,1.9994
+top 30% by churn score,0.3002,0.4751
+expected-profit rule p*b > c,0.9264,5.4504

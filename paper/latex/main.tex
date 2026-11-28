@@ -1,0 +1,705 @@
+%%%%%%%% STAT8017 group project report -- ICML 2026 template (preprint mode) %%%%%%%%
+% Compile with pdfLaTeX + BibTeX (Overleaf default). Main body <= 9 pages excluding references.
+% Every number in this paper comes from notebooks/online_retail_mining_v2.ipynb
+% (outputs/paper_numbers.json and outputs/tables/*.csv).
+% Red [ ... ] markers are placeholders the group must fill in before submission.
+
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% preprint = shows author names (required by the course); [accepted] would print a fake ICML proceedings footer
+\usepackage[preprint]{icml2026}
+\makeatletter
+\renewcommand{\ICML@preprint}{\textit{STAT8017 group project report. \today.}}
+\makeatother
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{xcolor}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\newcommand{\fillin}[1]{\textcolor{red}{[#1]}}
+\newcommand{\ttype}[1]{\texttt{#1}}
+
+\icmltitlerunning{What Survives Careful Evaluation? Mining an Online Wholesaler's Transactions}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{What Survives Careful Evaluation? Customer Segmentation, \\
+    Market Basket Analysis and Churn Prediction for an Online Wholesaler}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Member 1 Name (Student ID)}{hku}
+    \icmlauthor{Member 2 Name (Student ID)}{hku}
+    \icmlauthor{Member 3 Name (Student ID)}{hku}
+    \icmlauthor{Member 4 Name (Student ID)}{hku}
+    \icmlauthor{Member 5 Name (Student ID)}{hku}
+    \icmlauthor{Member 6 Name (Student ID)}{hku}
+  \end{icmlauthorlist}
+
+  \icmlaffiliation{hku}{Department, University, City (to be filled in)}
+  \icmlcorrespondingauthor{Representative Name}{email@to.be.filled}
+
+  \icmlkeywords{association rules, text mining, customer segmentation, churn prediction, model evaluation}
+
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+We analyse one year of transactions (541{,}909 invoice lines, December 2010--December 2011) from a UK online
+gift wholesaler to answer three business questions: which customers are valuable, which products are bought
+together, and which customers will leave. Alongside the answers we ask which conclusions survive careful
+evaluation. Four do not in their naive form: a ``well-separated'' K-means segmentation lies in the
+weak-structure band of the silhouette; DBSCAN clusters merely reproduce the integer values of purchase
+frequency; basket supports computed on a filtered set of orders misstate every rule; and a churn model whose
+features overlap its label window overstates its accuracy. After correction, 12.7\% of customers generate
+62.4\% of revenue; text mining of product names shows that all 20 highest-lift item rules link variants of
+the same product, while actionable cross-category associations appear only at the product-type level (lift
+2--4); and ten classifiers from six model families predict churn equally well (out-of-time AUC 0.73--0.74),
+so whether a retention campaign pays depends on its economics rather than on the choice of model.
+\end{abstract}
+
+% =====================================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Every online purchase leaves a record, and retailers mine these records to answer recurring questions:
+\textbf{(Q1)} which customers are worth the most, \textbf{(Q2)} which products are bought together, and
+\textbf{(Q3)} which customers are about to leave and whether it is worth trying to keep them. Standard data-mining
+tools answer each question quickly: RFM features with K-means for Q1 \citep{fader2005rfm,chen2012rfm},
+Apriori or FP-Growth for Q2 \citep{agrawal1994fast,han2000fpgrowth}, and a classifier for Q3
+\citep{neslin2006defection}. The same speed makes it easy to report conclusions that look convincing but do not
+hold up.
+
+This paper answers Q1--Q3 on the UCI \emph{Online Retail} data \citep{chen2015onlineretail} and, at the same time,
+audits an earlier version of our own analysis. Every method is drawn from the course syllabus (feature
+engineering, decision trees, performance evaluation, ensembles, cluster analysis, support vector machines,
+naive Bayes, association rules, neural networks and text mining). Our contributions are:
+\begin{enumerate}
+  \item \textbf{A text-mined product taxonomy for association rules.} We derive product \emph{types} from free-text
+        product names (TF-IDF, latent semantic analysis and bisecting K-means), mine rules at the type and
+        the item level, and classify each rule as a \emph{variant}, \emph{collection} or \emph{cross-sell}
+        rule. This separates trivial rules from useful ones \citep{berry2004datamining}.
+  \item \textbf{An out-of-time churn study with a decision layer.} Features strictly precede the label window;
+        ten models are tuned by cross-validation and evaluated on a later cohort; scores are turned into
+        contact decisions with an expected-profit rule \citep{verbeke2012profit}.
+  \item \textbf{Four evaluation lessons}, each with a concrete diagnostic, showing how the naive analysis misled
+        us (\cref{sec:discussion}).
+\end{enumerate}
+
+\textbf{Related work.} The dataset was introduced by \citet{chen2012rfm} for RFM-based segmentation.
+Multiple-level association rules with reduced support at lower levels follow \citet{han1995multilevel};
+interval estimates for lift follow \citet{giudici2003applied}. Our text pipeline uses TF-IDF weighting
+\citep{salton1988tfidf}, Porter stemming \citep{porter1980stemming} and latent semantic analysis
+\citep{deerwester1990lsa}. Clustering uses K-means \citep{macqueen1967kmeans}, DBSCAN \citep{ester1996dbscan} and
+the silhouette \citep{rousseeuw1987silhouettes}; classifiers include CART \citep{breiman1984cart}, random forests
+\citep{breiman2001rf}, AdaBoost \citep{freund1997adaboost}, gradient boosting
+\citep{friedman2001gbm,chen2016xgboost,ke2017lightgbm} and SVMs \citep{cortes1995svm}. All experiments use
+scikit-learn \citep{pedregosa2011sklearn} and mlxtend \citep{raschka2018mlxtend} with a fixed random seed.
+
+% =====================================================================================
+\section{Data and Preparation}
+\label{sec:data}
+
+\textbf{Dataset.} The data contain all 541{,}909 invoice lines of a UK-based, non-store online retailer
+selling all-occasion gifts between 1 December 2010 and 9 December 2011; many of its customers are wholesalers
+\citep{chen2015onlineretail}. Each line records invoice number, stock code, description, quantity, timestamp,
+unit price, customer ID and country (38 countries; the UK accounts for 85.2\% of revenue).
+
+\textbf{Tiered cleaning.} Instead of discarding every irregular line, we delete only the 2{,}517 invalid ones
+(non-positive price or empty description) and \emph{flag} three kinds of lines that are useful for some analyses
+but not others: refunds (negative quantity), lines without a customer ID, and 17 non-merchandise stock codes
+(postage, manual adjustments, marketplace fees, bank charges, gift vouchers). Each analysis then selects its own
+subset (\cref{tab:data}).
+
+\begin{table}[t]
+\caption{Data after tiered cleaning. Order-level analyses use all merchandise purchase lines; customer-level
+analyses require a customer ID.}
+\label{tab:data}
+\vskip 0.1in
+\centering\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Subset & Lines \\
+\midrule
+Raw data & 541{,}909 \\
+\quad removed: price $\le 0$ or empty description & 2{,}517 \\
+Retained & 539{,}392 \\
+\quad flagged: refund & 9{,}288 \\
+\quad flagged: missing customer ID & 132{,}603 \\
+\quad flagged: non-merchandise code & 2{,}930 \\
+Merchandise lines (19{,}773 orders) & 527{,}758 \\
+\quad with customer ID (4{,}334 customers) & 396{,}337 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Two facts that shape the analysis.} First, the shop never trades on Saturdays (zero orders on any
+Saturday), so a ``weekend'' indicator is simply a Sunday indicator. Second, missing customer IDs are not missing
+completely at random. Guest orders are 6.9\% of orders but a quarter of all lines: they contain more distinct items
+(median 38 vs.\ 15 lines per order), almost always one unit per item (median 1 vs.\ 10) and pricier items
+(median unit price \pounds4.40 vs.\ \pounds2.70) -- a consumer-like pattern next to the wholesale pattern of
+registered customers. Deleting them would bias every order-level result, so baskets and daily sales keep them,
+while customer-level analyses necessarily exclude them. Spending is highly concentrated: the top 10\% of
+registered customers account for 61.3\% of their revenue.
+
+% =====================================================================================
+\section{Customer Segmentation (Q1)}
+\label{sec:segmentation}
+
+\textbf{Method.} For each customer we compute Recency $R$ (days since the last purchase), Frequency $F$
+(number of orders) and Monetary value $M$ (merchandise spend). $F$ and $M$ are extremely right-skewed
+(skewness 11.9 and 19.6), so we compare three transformations before standardising: $\log(1+x)$ on $F$ and
+$M$ only (the original pipeline), $\log(1+x)$ on all three, and the Yeo--Johnson power transform
+\citep{yeo2000power}. K-means (k-means++, 10 restarts) is run for $k=2,\dots,10$ and $k$ is judged by the elbow
+and the mean silhouette, read with the interpretation bands of \citet{kaufman1990finding} ($>0.7$ strong,
+$0.5$--$0.7$ reasonable, $0.25$--$0.5$ weak and possibly artificial). We then cross-check the partition with
+three other families: Gaussian mixtures with the number of components chosen by BIC \citep{schwarz1978bic},
+agglomerative clustering with four linkages, and DBSCAN with MinPts $=4$ and $\varepsilon$ read off the knee of
+the 4-distance plot \citep{ester1996dbscan}. Agreement with K-means is measured by the adjusted Rand index (ARI)
+\citep{hubert1985ari}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/02_rfm_k_selection.png}
+\vskip -0.05in
+\caption{Choosing $k$ for RFM segmentation. Left: within-cluster SSE (no clear elbow). Right: mean silhouette for
+three transformations; horizontal lines mark the 0.25 and 0.5 band limits. No transformation ranks $k=4$
+first, and every value lies in the weak-structure band.}
+\label{fig:kselect}
+\end{figure*}
+
+\textbf{The structure is weak.} \Cref{fig:kselect} shows no clear elbow, and no transformation ranks $k=4$
+first: the best value is at $k=3$ (0.415) for the original transformation and at $k=2$ ($\approx$0.43) for
+the other two, while $k=4$ scores 0.381. Every value lies in the ``weak, could be artificial'' band. The
+alternative methods agree (\cref{tab:segmethods}). BIC keeps decreasing up to eight mixture components (the
+largest tried); the four-component mixture agrees only weakly with K-means (ARI 0.25), and 24\% of customers
+have no component with posterior probability above 0.8. Customer value is a continuum rather than a set of
+separated groups.
+
+\begin{table}[t]
+\caption{Segmentation methods on the same standardised RFM features. Largest $=$ share of customers in the
+largest cluster. DBSCAN silhouette and ARI are computed on non-noise points (3.1\% noise).}
+\label{tab:segmethods}
+\vskip 0.1in
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method & $k$ & Silh. & ARI & Largest \\
+\midrule
+K-means & 4 & 0.381 & 1.00 & 0.33 \\
+Gaussian mixture & 4 & 0.084 & 0.25 & 0.35 \\
+Agglomerative, Ward & 4 & 0.297 & 0.47 & 0.29 \\
+Agglomerative, complete & 4 & 0.262 & 0.23 & 0.70 \\
+Agglomerative, average & 4 & 0.453 & 0.01 & 0.99 \\
+Agglomerative, single & 4 & 0.468 & 0.00 & 1.00 \\
+DBSCAN ($\varepsilon=0.30$) & 7 & 0.035 & 0.32 & 0.34 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Two traps.} First, average and single linkage put 99\% of customers into one cluster, yet they obtain
+the \emph{highest} silhouettes (0.45 and 0.47): one huge cluster plus a few outliers looks well separated. A
+silhouette must therefore be read together with the cluster sizes. Second, DBSCAN returns seven clusters, but a
+cross-tabulation shows that the four large ones are exactly the customers with $F=1$, $F=2$, $F=3$ and
+$F\ge 4$ orders (Appendix~\ref{app:segmentation}). Because $F$ is an integer, $\log(1+F)$ takes only a few
+values and customers lie on dense parallel ``sheets''; the clusters describe this quantisation, not customer behaviour.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/02_segment_shares.png}
+\vskip -0.05in
+\caption{Share of customers vs.\ share of revenue for the four K-means segments.}
+\label{fig:segments}
+\end{figure}
+
+\textbf{A managerial partition.} We therefore treat the four K-means segments as a business partition of a
+continuum -- one tier per marketing action -- and validate it externally in \cref{sec:churn} rather than with
+internal indices. The segments are sharply different in value (\cref{fig:segments}): \emph{Core VIP} customers
+(12.7\%; on average 16 orders, last purchase 20 days ago) generate 62.4\% of revenue, whereas
+\emph{Regular} (32.2\% of customers) and \emph{Churned/Low-value} customers (21.8\%) together generate only
+10.4\%.
+
+% =====================================================================================
+\section{Market Basket Analysis with Text Mining (Q2)}
+\label{sec:basket}
+
+\textbf{Baskets and the support denominator.} We use UK orders with merchandise lines (17{,}901 orders). Support
+is the fraction of \emph{all} transactions that contain an itemset. The earlier pipeline restricted the basket
+matrix to the 100 most frequent items and silently dropped every order containing none of them, leaving 14{,}403
+orders. This inflates every support by a factor $17{,}901/14{,}403=1.24$ and deflates every lift by $0.80$. With
+the original thresholds (minimum support 0.02, confidence 0.5) the correct denominator yields 73 rules instead of
+156, and the maximum lift rises from 15.2 to 17.9. Apriori and FP-Growth return the same 208 frequent itemsets.
+
+\textbf{Trivial rules.} The highest-lift rules link colour variants of one product line -- e.g.\ green, pink and
+roses \emph{Regency teacup and saucer} (lift 17.9). For a wholesaler that stocks assortments this is expected,
+and such rules are \emph{trivial} in the sense of \citet{berry2004datamining}. To separate them systematically we
+need to know which products are of the same type, but the catalogue has no category field, only free-text names
+such as ``JUMBO BAG RED RETROSPOT''.
+
+\textbf{Product types from product names.} We lower-case each of the 3{,}907 names, remove punctuation and stop
+words, and stem with the Porter stemmer. To expose the product \emph{type}, the stop list is extended with
+domain words describing a variant rather than a type: colours, sizes, pack words, design and motif names
+(\emph{retrospot}, \emph{regency}, \emph{polkadot}, \dots) and materials (\emph{glass}, \emph{zinc}, \dots;
+full lists in Appendix~\ref{app:text}). Names are represented by TF-IDF over unigrams and bigrams (1{,}893 terms)
+and reduced to 150 dimensions by latent semantic analysis (47\% of the variance). Plain K-means on these
+short documents leaves one residual cluster with 31\% of all products whose words match no topic. Bisecting
+K-means \citep{steinbach2000bisecting}, a divisive hierarchical method that always splits the largest cluster,
+avoids this: with 60 types the largest type holds 113 products (median 71). The taxonomy keeps product families
+intact -- all 9 Charlotte bags, all 3 Regency teacups and all 70 t-light holders fall into one type each -- while
+the 17 ``Regency'' items (teacups, teapot, milk jug, sugar bowl, cake stand, \dots) are correctly spread over
+seven types. Forty-seven names (1.2\%) contain no type word and remain unclassified.
+
+\textbf{Two-level rules and rule classes.} At level~1 each order is mapped to the set of product types it contains
+(minimum support 0.05, confidence 0.4). At level~2 we mine individual items with a \emph{reduced} minimum support
+of 0.01 \citep{han1995multilevel} over all items rather than the top 100 (confidence 0.5). We keep rules whose 95\%
+confidence interval for lift excludes 1 \citep{giudici2003applied}. Each item rule is then labelled as
+\emph{variant} (all items of one type), \emph{collection} (different types sharing a design name, e.g.\ a Regency
+teapot and sugar bowl), \emph{cross-sell} (different types, no shared design) or \emph{unresolved} (an
+unclassified item). As a threshold-free check we also compute each rule's \emph{name similarity}, the mean pairwise
+cosine similarity of the items' TF-IDF name vectors with only colour, size and pack words removed.
+
+\begin{table}[t]
+\caption{Classes of significant item rules. Top-20 $=$ share of variant rules among the 20 highest-lift rules.}
+\label{tab:ruleclasses}
+\vskip 0.1in
+\centering\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & Top-100 & All items \\
+ & sup.\ 0.02 & sup.\ 0.01 \\
+\midrule
+Significant rules & 73 & 984 \\
+Variant (same type) & 80.8\% & 71.1\% \\
+Collection (shared design) & 5.5\% & 4.1\% \\
+Cross-sell & 12.3\% & 24.3\% \\
+Unresolved & 1.4\% & 0.5\% \\
+Top-20 that are variants & 80\% & 100\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Item-level rules mostly rediscover the catalogue.} At these support levels every rule passes the lift
+interval test, so the interval does not thin the rule set. \Cref{tab:ruleclasses} shows that 71--81\% of the
+significant rules are variant rules, and \emph{all} of the 20 strongest reduced-support rules are variants; the
+same holds for 40 and 80 types (Appendix~\ref{app:text}). Lift rises with name similarity
+(\cref{fig:namesim}; Spearman $\rho=0.54$). The 24\% ``cross-sell'' share is an upper bound: on inspection
+many of these rules still join items of one product line that our types split (jumbo bag vs.\ jumbo shopper,
+baking cases of different sizes) or the pieces of one party set (paper cups, plates and napkins). The clearest
+non-variant rules are \emph{collections}, e.g.\ Regency sugar bowl $\rightarrow$ Regency milk jug (lift 50.8).
+For the Regency rules the observed support is 19--28 times the support expected from their types' co-occurrence
+(7--16 times for the other strongest cross-type pairs) -- the multi-level interestingness of
+\citet{han1995multilevel}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/03_rules_lift_vs_name_similarity.png}
+\vskip -0.05in
+\caption{Item rules (minimum support 0.01): lift against the name similarity of the rule's items, coloured by
+rule class. High lift comes from look-alike items.}
+\label{fig:namesim}
+\end{figure}
+
+\textbf{Cross-category signal lives at the type level.} Type-level rules have modest lift but broad support and
+link genuinely different product types (\cref{tab:typerules}): Christmas tree decorations with Christmas cards and
+ribbons, birthday cards with other greeting cards, Charlotte bags with lunch bags, t-lights with candle holders, and
+cups with plates. These rules support category-level merchandising -- adjacent placement, ``complete the set''
+prompts, seasonal bundles -- which item-level variant rules cannot.
+
+\begin{table}[t]
+\caption{Strongest one-to-one type-level rules (labels are the two top terms of each automatically derived type).
+All 95\% lift intervals exclude 1.}
+\label{tab:typerules}
+\vskip 0.1in
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Antecedent type & Consequent type & Supp. & Conf. & Lift \\
+\midrule
+\ttype{tree/christmas} & \ttype{christmas/card} & .071 & .87 & 3.66 \\
+\ttype{birthday/card} & \ttype{card/greeting} & .060 & .84 & 3.47 \\
+\ttype{charlotte/bag} & \ttype{lunch/bag} & .068 & .68 & 3.34 \\
+\ttype{tree/christmas} & \ttype{decoration/christmas} & .058 & .71 & 3.14 \\
+\ttype{tlight/scented} & \ttype{candle/holder} & .057 & .41 & 2.83 \\
+\ttype{cup/egg} & \ttype{plate/cutlery} & .088 & .66 & 2.41 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% =====================================================================================
+\section{Churn Prediction (Q3)}
+\label{sec:churn}
+
+\textbf{Leakage in the naive design.} The earlier pipeline labelled a customer as churned if the last purchase
+was more than 90 days before the end of the data, but computed frequency, spend and other features over the whole
+year -- including those 90 days. Customers who bought in the label window therefore carry extra orders in their
+features, and the model classifies the current state instead of predicting the future. This design reports an
+AUC of 0.78 (0.80 in the original draft).
+
+\textbf{Out-of-time design.} We fix a cutoff $T$, compute features only from purchases before $T$, and label a
+customer as churned if they make no purchase in $[T, T+90\text{ days})$. A \emph{training cohort} uses
+$T=$ 13 June 2011 (2{,}819 customers, 52.4\% churn) and a \emph{test cohort} $T=$ 11 September 2011 (3{,}368
+customers, 43.0\% churn); the two label windows do not overlap. Features are the six behavioural features of the
+original pipeline (frequency, spend, distinct products, average order value, average hour, weekend share) plus
+recency, tenure, orders and spend in the previous 90 days, lines per order, refund ratio and a UK indicator;
+skewed features are log-transformed. Ten classifiers (\cref{tab:churn}) are tuned by 5-fold stratified
+cross-validation on the training cohort (scaling fitted inside each fold) and evaluated once on the test cohort.
+The decision tree is pruned by cost complexity with $\alpha$ chosen by the one-standard-error rule
+\citep{breiman1984cart}.
+
+\begin{table}[t]
+\caption{Churn models: 5-fold CV AUC on the training cohort (mean, s.d.) and out-of-time results on the test
+cohort (threshold 0.5).}
+\label{tab:churn}
+\vskip 0.1in
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Model & CV AUC & s.d. & Test AUC & Prec. & Rec. \\
+\midrule
+Logistic regression & .754 & .019 & .738 & .58 & .77 \\
+AdaBoost (stumps) & .753 & .021 & .735 & .59 & .77 \\
+SVM (RBF) & .753 & .020 & .737 & .58 & .81 \\
+Gradient boosting & .753 & .022 & .739 & .57 & .81 \\
+XGBoost & .750 & .022 & .737 & .57 & .82 \\
+Naive Bayes & .749 & .027 & .741 & .58 & .79 \\
+Random forest & .749 & .020 & .737 & .58 & .80 \\
+MLP & .747 & .026 & .734 & .58 & .77 \\
+LightGBM & .740 & .024 & .734 & .57 & .81 \\
+Pruned tree & .698 & .024 & .678 & .57 & .81 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Model choice barely matters.} Nine models lie within 0.007 test AUC of each other (0.734--0.741), well
+inside the cross-validation standard deviation ($\approx$0.02); only the pruned tree is clearly weaker. Following
+the parsimony principle we report logistic regression. The original six features alone reach almost the same
+accuracy (logistic regression: CV 0.751, test 0.734). The claim of the earlier draft that linear models
+\emph{outperform} boosting is not supported: they tie.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{figures/05_tree_pruning.png}
+\vskip -0.05in
+\caption{Cost-complexity pruning of the churn tree: 5-fold CV error ($\pm$1 s.e.) against tree size. The
+two-leaf tree has the lowest error.}
+\label{fig:pruning}
+\end{figure}
+
+\textbf{One variable carries the signal.} The pruned tree has just two leaves -- \emph{customers with at most two
+orders churn} -- and it is not only the 1-SE choice but the minimum of the CV error (\cref{fig:pruning}); every
+larger tree overfits. Frequency dominates the permutation importance of the selected model (0.128 AUC, against
+at most 0.03 for any other feature). Because churn is more common in the summer training cohort (52\%) than in the
+Q4 test cohort (43\%), the default 0.5 threshold over-predicts churn (recall about 0.8, precision below 0.6); AUC
+is unaffected by this prior shift.
+
+\textbf{From scores to decisions.} The model ranks customers only moderately well: the top decile has a 65\% churn
+rate (lift 1.52) and the top 30\% capture 45\% of churners. Whether to act is an economic decision. Following the
+expected-profit rule, we contact customer $i$ if $p_i b_i > c$, where $p_i$ is the predicted churn probability,
+$c$ the cost per contact and $b_i = s\,m\,v_i$ the expected gain from contacting a would-be churner, with save rate
+$s$, gross margin $m=0.3$ and $v_i$ the customer's historical 90-day spend. These parameters are illustrative
+assumptions, not data. \Cref{tab:profit} reports realised profit on the test cohort. When contacts are cheap and
+effective, contacting almost everyone is optimal and the model adds little; when they are expensive or rarely
+work, contacting everyone loses money while the expected-profit rule stays profitable. Ranking alone (top 30\%)
+is worse than the rule in both scenarios, because the value at stake $v_i$ varies widely between customers.
+
+\begin{table}[t]
+\caption{Realised profit per test-cohort customer (\pounds) of contact policies under two illustrative scenarios
+(A: $c=\pounds2$, $s=0.15$; B: $c=\pounds5$, $s=0.05$). Scores from logistic regression.}
+\label{tab:profit}
+\vskip 0.1in
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Policy & A & B \\
+\midrule
+Contact nobody & 0.00 & 0.00 \\
+Contact everyone & 5.40 & $-$2.54 \\
+Default threshold $p \ge 0.5$ & 2.00 & $-$1.79 \\
+Top 30\% by churn score & 0.48 & $-$1.14 \\
+Expected-profit rule $p_i b_i > c$ & \textbf{5.45} & \textbf{0.48} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{External validation of the segments.} Fitting the RFM segments on the training cohort and applying them at
+the test cutoff, the 90-day churn rate rises monotonically from Core VIP (6.6\%) through Active (31.5\%) and
+Regular (52.6\%) to Churned/Low-value (62.1\%). The managerial partition of \cref{sec:segmentation} is thus
+predictive of future behaviour even though its internal cluster structure is weak.
+
+% =====================================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\textbf{Four evaluation lessons.} Each one changed a conclusion of our earlier draft (\cref{tab:changes} in Appendix~\ref{app:changes}).
+\begin{enumerate}
+  \item \emph{Read the silhouette with its bands and with the cluster sizes.} A value of 0.38 signals weak
+        structure, not ``well-separated'' segments, and degenerate partitions (99\% in one cluster) can score
+        highest.
+  \item \emph{Check density clusters against the raw variables.} On a discrete variable such as order count,
+        DBSCAN finds the variable's values; likewise, with $\varepsilon=1.0$ the earlier product clustering merged
+        99.7\% of products into one cluster simply because $\varepsilon$ exceeded almost every neighbour distance
+        (Appendix~\ref{app:products}).
+  \item \emph{Support is defined over all transactions, and high lift is not usefulness.} Filtering columns must not
+        filter rows; and in a wholesaler's orders the strongest rules describe the catalogue's variants, so
+        rules should be judged against a product taxonomy.
+  \item \emph{Features must precede the label window.} Out-of-time evaluation lowers churn AUC from 0.78 to 0.74
+        and removes the apparent differences between models.
+\end{enumerate}
+A fifth case is in Appendix~\ref{app:forecast}: daily order forecasting with tree ensembles failed because the
+test period (the Christmas peak) lies above the training range and trees cannot extrapolate; predicting deviations
+from the recent level repairs the trees, yet under rolling-origin evaluation \citep{tashman2000outofsample} no model
+reliably beats the seasonal-naive forecast \citep{hyndman2021fpp3}.
+
+\textbf{Business implications.} (i) Retention effort should concentrate on the Core VIP tier, which earns 62\% of
+revenue and has only 7\% churn risk -- losing any of them is costly. (ii) The largest at-risk group consists of
+customers with one or two orders, so the second order is the key milestone for onboarding incentives.
+(iii) Recommendations and store layout should use type-level associations; item-level variant rules are better
+used to design assortment packs. (iv) A retention campaign should be costed before a model is deployed: the
+same scores support opposite policies under different economics.
+
+\textbf{Limitations.} The data cover one retailer and one year, so seasonality is observed only once. The
+product taxonomy is unsupervised, some types mix unrelated nouns, and the domain stop lists are hand-made. Profit
+parameters are assumptions. Churn is defined by a fixed 90-day window, and differences between models are judged
+by cross-validation variability rather than formal tests.
+
+% =====================================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+On a year of wholesale transactions, careful evaluation changed most headline results of a standard analysis. What
+survives is still useful: a small tier of customers carries most of the revenue and is unlikely to leave; customers
+with at most two orders are the main churn risk; cross-category purchase patterns exist at the product-type level;
+and the value of a churn model depends on campaign economics far more than on the choice among ten classifiers.
+
+% =====================================================================================
+\section*{AI Statement}
+
+We used Claude Code (Anthropic, model Claude Opus 5.5) as an assistant. It (i) read the course lecture notes and
+mapped them to our analysis, (ii) audited our earlier notebook and draft and re-ran the analyses that exposed the
+issues listed in \cref{sec:discussion}, (iii) wrote the revised analysis notebook (code, figures and tables) and
+(iv) drafted the text and \LaTeX{} source of this report. \fillin{Describe any AI use in the earlier notebook and
+draft, and how each member reviewed the code, verified the reported numbers against the notebook outputs and
+edited the text.} The group takes full responsibility for the content.
+
+\section*{Software and Data}
+
+The dataset is public \citep{chen2015onlineretail}. All code (Jupyter notebook), the figures and the tables behind
+every number in this report are provided in the supplementary zip file.
+
+\bibliography{references}
+\bibliographystyle{icml2026}
+
+% =====================================================================================
+\newpage
+\appendix
+\onecolumn
+
+\section{Daily Sales Forecasting}
+\label{app:forecast}
+
+The target is the number of orders per trading day (291 days after lag features). Features are weekday, month,
+day of month, a December flag, the previous trading day's orders, orders on the same weekday one calendar week
+earlier, and trailing 7- and 14-day means. The first 80\% of days (17 December 2010 -- 2 October 2011) train the
+models and the last 59 days (3 October -- 9 December 2011) test them. The test period is the Christmas peak: mean
+93.8 orders per day against 55.7 in training, 15 of 59 test days exceed the training maximum (110), and November
+never occurs in training (\cref{fig:forecast}). ``Detrended'' models predict the deviation from the trailing 7-day mean and add it back; \cref{tab:forecast} reports the results.
+
+\begin{table}[h]
+\caption{Forecasting on the 80/20 chronological split (test MAE, RMSE, $R^2$).}
+\label{tab:forecast}
+\vskip 0.1in
+\centering\small
+\begin{tabular}{@{}lccc|lcc@{}}
+\toprule
+Baseline & MAE & RMSE & $R^2$ & Model (MAE) & Level & Detrended \\
+\midrule
+Training mean & 40.27 & 45.23 & $-$2.44 & Linear regression & 17.85 & 17.85 \\
+Previous day & 20.70 & 26.72 & $-$0.20 & Random forest & 24.38 & 18.28 \\
+Same weekday last week & 14.68 & 20.61 & 0.29 & Gradient boosting & 22.41 & \textbf{13.86} \\
+Trailing 7-day mean & 16.45 & 21.49 & 0.22 & XGBoost & 30.27 & 24.31 \\
+ & & & & LightGBM & 27.34 & 18.10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On this single split, every tree ensemble predicting the level has negative $R^2$: a tree outputs a step function
+bounded by the training targets and cannot follow the peak. Detrending turns gradient boosting into the most
+accurate model (MAE 13.86). A rolling-origin evaluation (expanding window, five folds of 20 trading days between
+August and December 2011) gives a different picture: mean MAE 13.8 $\pm$ 3.6 for the detrended random forest,
+14.2 $\pm$ 3.4 for detrended gradient boosting, 14.2 $\pm$ 2.4 for the same-weekday naive forecast, 14.4 $\pm$ 6.1
+for linear regression and 15.2 $\pm$ 3.7 for the trailing mean, with different winners in different folds. With
+one Christmas season in the data, nothing reliably beats the seasonal-naive forecast.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/04_forecast.png}
+\caption{Daily orders. Grey: training period; the test period (Q4) is largely above the training maximum.}
+\label{fig:forecast}
+\end{figure}
+
+\section{Product Clustering}
+\label{app:products}
+
+Products (merchandise codes only) are described by total quantity, revenue, mean unit price and number of distinct
+customers, log-transformed and standardised. K-means with $k=4$ reaches silhouette 0.333 ($k=2$: 0.446; weak
+structure) and yields Star (1{,}156 products, mean revenue \pounds6{,}159), Hot (689; \pounds3{,}747, mean price
+\pounds9.88), Regular (1{,}116; \pounds456) and Long-tail (946; \pounds65) products. With $\varepsilon=1.0$ -- above
+the 99th percentile of the 4-nearest-neighbour distance (0.657) -- DBSCAN puts 3{,}897 products in one cluster and
+six expensive items (unit price \pounds114--158) in a second; its high silhouette (0.567) is the degenerate-partition
+effect of \cref{sec:segmentation}. With $\varepsilon=0.36$ from the k-distance knee it finds one large cluster
+(3{,}563), five small ones and 3\% noise, with silhouette 0.123. Ward clustering reaches 0.243.
+
+\section{Segmentation Details}
+\label{app:segmentation}
+
+\begin{table}[h]
+\caption{DBSCAN clusters ($\varepsilon=0.30$, MinPts $=4$) against the number of orders $F$.}
+\label{tab:dbscanF}
+\vskip 0.1in
+\centering\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Cluster & $F=1$ & $F=2$ & $F=3$ & $F=4$ & $F=5$ & $F\ge6$ \\
+\midrule
+A & 1{,}479 & 0 & 0 & 0 & 0 & 0 \\
+B & 0 & 819 & 0 & 0 & 0 & 0 \\
+C & 0 & 0 & 484 & 0 & 0 & 0 \\
+D & 0 & 0 & 0 & 380 & 229 & 794 \\
+three small clusters & 0 & 0 & 0 & 3 & 3 & 10 \\
+noise & 26 & 12 & 18 & 12 & 4 & 61 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Skewness of $(R,F,M)$ is $(1.24, 11.9, 19.6)$ raw, $(1.24, 1.21, 0.40)$ after the original transformation and
+$(-0.06, 0.22, -0.01)$ after Yeo--Johnson. Halving $\varepsilon$ raises the number of DBSCAN clusters to 39
+(12\% noise, negative silhouette); doubling it merges everything into one cluster. \Cref{tab:dbscanF} cross-tabulates the clusters at the knee value against $F$. \Cref{fig:tsne} visualises the
+four K-means segments with PCA and t-SNE \citep{vandermaaten2008tsne}.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/02_segments_pca_tsne.png}
+\caption{RFM segments in PCA (top) and t-SNE (bottom) projections; each panel highlights one segment.}
+\label{fig:tsne}
+\end{figure}
+
+\section{Text-Mining Details}
+\label{app:text}
+
+\textbf{Domain stop words} (in addition to the scikit-learn English list).
+\emph{Colours:} red, pink, blue, green, white, black, ivory, cream, silver, gold, purple, yellow, orange, brown, grey,
+turquoise, lilac, natural, clear, rose, aqua, peach, mint, lavender, chocolate, copper, bronze, pastel, bright, dark.
+\emph{Sizes and packs:} small, large, mini, jumbo, medium, big, giant, tiny, cm, mm, set, sets, of, pack, packs,
+assorted, piece, pieces, pcs, box.
+\emph{Designs and motifs (type space only):} vintage, retrospot, polkadot, spotty, spot, paisley, regency, doily, skull,
+woodland, suki, dolly, spaceboy, retro, sweetheart, gingham, floral, flower, butterfly, bird, owl, heart, love, star,
+strawberry, cherry, lovebird, english, french, antique, painted, rustic, scandinavian, victorian, babushka, tropical,
+botanical, apple, pear, fruit, lemon, fairy, cake, teatime, pantry, kitchen, garden, home, sweet, party, dog, cat,
+animal(s), circus, cowboys, pirate, boy(s), girl(s), charlie, lola.
+\emph{Materials (type space only):} glass, metal, zinc, wooden, wood, ceramic, felt, crystal, enamel, tin, wicker,
+porcelain, acrylic, plastic, paper, cotton, silk, lace, velvet, bamboo, slate, iron, wire, bead(ed), diamante,
+gemstone, shell, pearl. ``T-light'' is joined into one token; ``light'' is kept. \Cref{tab:taxonomy} compares candidate taxonomies.
+
+\begin{table}[h]
+\caption{Choosing the type taxonomy: cosine silhouette, cluster sizes, and the number of types spanned by known
+product families (lower is better, except for Regency, whose items are genuinely different products).}
+\label{tab:taxonomy}
+\vskip 0.1in
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccc|cccccccc@{}}
+\toprule
+Method & Sil. & Largest & Median & Charl. & Teacup & Lunch & Jumbo & Clock & T-light & Cases & Regency \\
+\midrule
+K-means, 60 & 0.356 & 1{,}227 & 39 & 1 & 1 & 2 & 2 & 2 & 3 & 1 & 8 \\
+Bisecting, 40 & 0.236 & 162 & 100 & 1 & 1 & 2 & 2 & 1 & 1 & 4 & 7 \\
+Bisecting, 60 & 0.250 & 113 & 71 & 1 & 1 & 2 & 2 & 1 & 1 & 4 & 7 \\
+Bisecting, 80 & 0.299 & 95 & 46 & 1 & 1 & 2 & 2 & 1 & 1 & 4 & 7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Sensitivity of the rule classes.} For the reduced-support rules, the variant share is 83.9\%, 71.1\% and
+70.8\% with 40, 60 and 80 types (cross-sell 12.4\%, 24.3\%, 24.6\%); for the top-100 setting it is 80.8\% in all
+three. The 20 highest-lift reduced-support rules are variants in every case. Finer taxonomies split existing
+types, so the variant share falls as the number of types grows.
+At level~1 the type rules number 14{,}821 (835 one-to-one); \cref{fig:network} shows the strongest of them.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/03_type_rule_network.png}
+\caption{Strongest one-to-one type-level rules (edge width proportional to lift).}
+\label{fig:network}
+\end{figure}
+
+\section{Churn Details}
+\label{app:churn}
+
+\textbf{Hyper-parameter grids} (5-fold stratified CV, AUC): logistic regression $C\in\{0.01,0.1,1,10\}$; random
+forest (300 trees) min.\ leaf size $\in\{1,5,20\}$, max.\ features $\in\{\sqrt{p},0.5\}$; AdaBoost (stumps)
+$\{100,300\}$ rounds, learning rate $\in\{0.1,0.5,1\}$; gradient boosting $\{100,300\}$ trees, depth $\in\{2,3\}$,
+learning rate $\in\{0.05,0.1\}$; XGBoost (300 trees) depth $\in\{2,4\}$, learning rate $\in\{0.03,0.1\}$, subsample
+$\in\{0.8,1\}$; LightGBM (300 trees) leaves $\in\{7,15\}$, learning rate $\in\{0.03,0.1\}$, min.\ child samples
+$\in\{20,50\}$; RBF-SVM $C\in\{0.1,1,10\}$, $\gamma\in\{\text{scale},0.01,0.1\}$; MLP hidden layers $\in\{(16),(32,16)\}$,
+$L_2$ penalty $\in\{10^{-4},10^{-2}\}$, early stopping; decision tree min.\ leaf 5, $\alpha$ from 40 points of the
+pruning path by the 1-SE rule.
+
+\textbf{Profit sensitivity.} Over save rates $s\in\{0.05,0.15,0.30\}$ and contact costs $c\in\{\pounds1,\pounds2,\pounds5\}$,
+the expected-profit rule is never worse than contacting everyone and is the only policy with positive profit when
+$s=0.05$ and $c=\pounds5$. Logistic-regression coefficients (standardised) confirm the tree: frequency $-0.81$,
+spend $-0.37$, lines per order $-0.36$, orders in the last 90 days $-0.36$, distinct products $+0.32$; recency adds
+almost nothing once frequency is known ($+0.03$). \Cref{fig:roc} shows the ROC and cumulative-gains curves.
+
+\begin{figure}[h]
+\centering
+\begin{subfigure}{0.45\textwidth}
+  \includegraphics[width=\textwidth]{figures/05_churn_roc.png}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.45\textwidth}
+  \includegraphics[width=\textwidth]{figures/05_churn_gains.png}
+\end{subfigure}
+\caption{Out-of-time ROC curves (left; grey: other models) and cumulative gains of logistic regression (right).}
+\label{fig:roc}
+\end{figure}
+
+\section{Changes from the Earlier Draft}
+\label{app:changes}
+
+\begin{table}[h]
+\caption{Headline numbers of the earlier draft and of this report.}
+\label{tab:changes}
+\vskip 0.1in
+\centering\small
+\begin{tabular}{@{}p{0.22\textwidth}p{0.32\textwidth}p{0.38\textwidth}@{}}
+\toprule
+Item & Earlier draft & This report \\
+\midrule
+RFM segmentation & silhouette 0.380, ``well-separated'' & 0.381, weak structure; $k=4$ kept as a managerial partition \\
+Core VIP value & ``disproportionate'' & 12.7\% of customers, 62.4\% of revenue \\
+Basket denominator & 14{,}403 orders & 17{,}901 orders (all UK orders) \\
+Rules (support 0.02) & 159, max lift 15.18 & 73, max lift 17.92; top-20 rules are variants \\
+DBSCAN & ``data not density-separable'' & $\varepsilon$ too large (products); clusters $=$ order counts (customers) \\
+Forecasting & ``54\% lower MAE than baseline'' & baseline was the training mean; no model reliably beats seasonal naive \\
+Churn AUC & 0.796, ``linear beats boosting'' & out-of-time 0.73--0.74 for all models; models tie \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

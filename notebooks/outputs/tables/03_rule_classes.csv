@@ -1,0 +1,3 @@
+﻿rule_set,significant_rules,variant (same type),collection (shared design),cross-sell,unresolved,top20_variant_share,median_lift_variant,median_lift_cross_sell
+"top-100 items, min support 0.02 (v1 setting)",73,0.8082,0.0548,0.1233,0.0137,0.8,12.3708,8.6042
+"all items, reduced min support 0.01",984,0.7114,0.0407,0.2429,0.0051,1.0,11.4661,12.6067

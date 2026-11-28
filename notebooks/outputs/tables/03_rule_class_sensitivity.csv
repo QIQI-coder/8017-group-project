@@ -1,0 +1,7 @@
+﻿type_k,rule_set,variant (same type),collection (shared design),cross-sell,unresolved,top20_variant_share
+40,top-100 (v1 setting),0.808,0.055,0.123,0.014,0.8
+40,"all items, reduced support",0.839,0.032,0.124,0.005,1.0
+60,top-100 (v1 setting),0.808,0.055,0.123,0.014,0.8
+60,"all items, reduced support",0.711,0.041,0.243,0.005,1.0
+80,top-100 (v1 setting),0.808,0.055,0.123,0.014,0.8
+80,"all items, reduced support",0.708,0.041,0.246,0.005,1.0

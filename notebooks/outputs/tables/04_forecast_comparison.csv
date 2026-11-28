@@ -1,0 +1,15 @@
+﻿model,target,MAE,RMSE,R2
+Baseline: training mean,-,40.271,45.232,-2.443
+Baseline: previous day,-,20.695,26.72,-0.202
+Baseline: same weekday last week,-,14.678,20.61,0.285
+Baseline: trailing 7-day mean,-,16.45,21.49,0.223
+Linear Regression,level,17.847,23.089,0.103
+Random Forest,level,24.379,29.551,-0.47
+Gradient Boosting,level,22.414,27.415,-0.265
+XGBoost,level,30.27,36.306,-1.218
+LightGBM,level,27.344,32.448,-0.772
+Linear Regression,detrended,17.847,23.089,0.103
+Random Forest,detrended,18.278,22.575,0.142
+Gradient Boosting,detrended,13.863,18.929,0.397
+XGBoost,detrended,24.309,28.939,-0.409
+LightGBM,detrended,18.101,22.401,0.155

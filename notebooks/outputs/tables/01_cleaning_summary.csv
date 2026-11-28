@@ -1,0 +1,9 @@
+﻿subset,rows
+raw,541909
+removed: price <= 0 or empty description,2517
+retained (tiered),539392
+  flagged: refund,9288
+  flagged: missing CustomerID,132603
+  flagged: non-merchandise (F1),2930
+sales: merchandise purchase lines,527758
+cust: sales with CustomerID,396337

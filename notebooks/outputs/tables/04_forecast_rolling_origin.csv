@@ -1,0 +1,26 @@
+﻿fold,test_start,model,MAE
+1,2011-08-15,Baseline: same weekday last week,12.35
+1,2011-08-15,Baseline: trailing 7-day mean,12.393
+1,2011-08-15,Linear Regression (level),7.713
+1,2011-08-15,Gradient Boosting (detrended),10.831
+1,2011-08-15,Random Forest (detrended),9.704
+2,2011-09-08,Baseline: same weekday last week,13.25
+2,2011-09-08,Baseline: trailing 7-day mean,12.757
+2,2011-09-08,Linear Regression (level),13.568
+2,2011-09-08,Gradient Boosting (detrended),13.755
+2,2011-09-08,Random Forest (detrended),12.79
+3,2011-10-02,Baseline: same weekday last week,12.3
+3,2011-10-02,Baseline: trailing 7-day mean,17.85
+3,2011-10-02,Linear Regression (level),11.247
+3,2011-10-02,Gradient Boosting (detrended),11.226
+3,2011-10-02,Random Forest (detrended),12.537
+4,2011-10-25,Baseline: same weekday last week,15.1
+4,2011-10-25,Baseline: trailing 7-day mean,12.479
+4,2011-10-25,Linear Regression (level),15.639
+4,2011-10-25,Gradient Boosting (detrended),15.996
+4,2011-10-25,Random Forest (detrended),14.565
+5,2011-11-17,Baseline: same weekday last week,17.9
+5,2011-11-17,Baseline: trailing 7-day mean,20.343
+5,2011-11-17,Linear Regression (level),24.029
+5,2011-11-17,Gradient Boosting (detrended),18.939
+5,2011-11-17,Random Forest (detrended),19.541

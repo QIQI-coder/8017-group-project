@@ -1,0 +1,5 @@
+﻿segment,customers,churn_rate
+Core VIP,500,0.066
+Active,999,0.3153
+Regular,631,0.5261
+Churned / Low-value,1238,0.6212

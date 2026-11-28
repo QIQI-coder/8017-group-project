@@ -1,0 +1,8 @@
+﻿method,clusters,silhouette,ari_vs_kmeans,largest_cluster_share
+KMeans (k=4),4,0.381,1.0,0.333
+GMM (k=4; BIC prefers 8),4,0.084,0.245,0.347
+Agglomerative (ward),4,0.297,0.47,0.291
+Agglomerative (complete),4,0.262,0.234,0.701
+Agglomerative (average),4,0.453,0.005,0.994
+Agglomerative (single),4,0.468,0.001,0.999
+"DBSCAN (eps=0.30, MinPts=4)",7,0.035,0.317,0.341

@@ -1,0 +1,691 @@
+{
+  "rows_raw": 541909,
+  "rows_removed": 2517,
+  "rows_retained": 539392,
+  "refund_rows": 9288,
+  "missing_id_rows": 132603,
+  "nonproduct_rows": 2930,
+  "nonproduct_codes": 17,
+  "sales_lines": 527758,
+  "customer_lines": 396337,
+  "orders": 19773,
+  "customers": 4334,
+  "products": 3907,
+  "countries": 38,
+  "revenue_gbp": 10271433.0,
+  "uk_revenue_share": 0.852,
+  "saturday_orders": 0,
+  "top10pct_customer_revenue_share": 0.613,
+  "guest_order_share": 0.069,
+  "rfm_k": 4,
+  "rfm_transform": "v1: log F, log M",
+  "rfm_silhouette": 0.381,
+  "rfm_silhouette_band": "weak structure, could be artificial",
+  "rfm_best_k_by_silhouette": 3,
+  "segments": {
+    "Core VIP": {
+      "customers": 550,
+      "customer_share": 0.127,
+      "revenue_share": 0.624
+    },
+    "Active": {
+      "customers": 1444,
+      "customer_share": 0.333,
+      "revenue_share": 0.272
+    },
+    "Regular": {
+      "customers": 1397,
+      "customer_share": 0.322,
+      "revenue_share": 0.062
+    },
+    "Churned / Low-value": {
+      "customers": 943,
+      "customer_share": 0.218,
+      "revenue_share": 0.042
+    }
+  },
+  "gmm_bic_k": 8,
+  "gmm_ambiguous_share": 0.238,
+  "dbscan_rfm_eps": 0.303,
+  "segmentation_methods": [
+    {
+      "method": "KMeans (k=4)",
+      "clusters": 4,
+      "silhouette": 0.381,
+      "ari_vs_kmeans": 1.0,
+      "largest_cluster_share": 0.333
+    },
+    {
+      "method": "GMM (k=4; BIC prefers 8)",
+      "clusters": 4,
+      "silhouette": 0.084,
+      "ari_vs_kmeans": 0.245,
+      "largest_cluster_share": 0.347
+    },
+    {
+      "method": "Agglomerative (ward)",
+      "clusters": 4,
+      "silhouette": 0.297,
+      "ari_vs_kmeans": 0.47,
+      "largest_cluster_share": 0.291
+    },
+    {
+      "method": "Agglomerative (complete)",
+      "clusters": 4,
+      "silhouette": 0.262,
+      "ari_vs_kmeans": 0.234,
+      "largest_cluster_share": 0.701
+    },
+    {
+      "method": "Agglomerative (average)",
+      "clusters": 4,
+      "silhouette": 0.453,
+      "ari_vs_kmeans": 0.005,
+      "largest_cluster_share": 0.994
+    },
+    {
+      "method": "Agglomerative (single)",
+      "clusters": 4,
+      "silhouette": 0.468,
+      "ari_vs_kmeans": 0.001,
+      "largest_cluster_share": 0.999
+    },
+    {
+      "method": "DBSCAN (eps=0.30, MinPts=4)",
+      "clusters": 7,
+      "silhouette": 0.035,
+      "ari_vs_kmeans": 0.317,
+      "largest_cluster_share": 0.341
+    }
+  ],
+  "uk_orders": 17901,
+  "v1_population": 14403,
+  "rules_top100": 73,
+  "rules_top100_max_lift": 17.92,
+  "itemsets_top100": 208,
+  "rules_top100_v1_denominator": 156,
+  "type_k": 60,
+  "type_vocab": 1893,
+  "type_lsa_explained": 0.473,
+  "type_taxonomy": [
+    {
+      "method": "kmeans k=60",
+      "silhouette_cosine": 0.356,
+      "largest_type": 1227,
+      "median_type": 39,
+      "types spanned: charlotte bag": 1,
+      "types spanned: regency teacup": 1,
+      "types spanned: lunch box": 2,
+      "types spanned: jumbo bag": 2,
+      "types spanned: alarm clock": 2,
+      "types spanned: t-light holder": 3,
+      "types spanned: cake cases": 1,
+      "types spanned: regency": 8
+    },
+    {
+      "method": "bisecting k=40",
+      "silhouette_cosine": 0.236,
+      "largest_type": 162,
+      "median_type": 100,
+      "types spanned: charlotte bag": 1,
+      "types spanned: regency teacup": 1,
+      "types spanned: lunch box": 2,
+      "types spanned: jumbo bag": 2,
+      "types spanned: alarm clock": 1,
+      "types spanned: t-light holder": 1,
+      "types spanned: cake cases": 4,
+      "types spanned: regency": 7
+    },
+    {
+      "method": "bisecting k=60",
+      "silhouette_cosine": 0.25,
+      "largest_type": 113,
+      "median_type": 71,
+      "types spanned: charlotte bag": 1,
+      "types spanned: regency teacup": 1,
+      "types spanned: lunch box": 2,
+      "types spanned: jumbo bag": 2,
+      "types spanned: alarm clock": 1,
+      "types spanned: t-light holder": 1,
+      "types spanned: cake cases": 4,
+      "types spanned: regency": 7
+    },
+    {
+      "method": "bisecting k=80",
+      "silhouette_cosine": 0.299,
+      "largest_type": 95,
+      "median_type": 46,
+      "types spanned: charlotte bag": 1,
+      "types spanned: regency teacup": 1,
+      "types spanned: lunch box": 2,
+      "types spanned: jumbo bag": 2,
+      "types spanned: alarm clock": 1,
+      "types spanned: t-light holder": 1,
+      "types spanned: cake cases": 4,
+      "types spanned: regency": 7
+    }
+  ],
+  "rules_types": 14821,
+  "rules_types_one2one": 835,
+  "rules_items": 984,
+  "rules_items_significant": 984,
+  "rule_classes": [
+    {
+      "rule_set": "top-100 items, min support 0.02 (v1 setting)",
+      "significant_rules": 73,
+      "variant (same type)": 0.808,
+      "collection (shared design)": 0.055,
+      "cross-sell": 0.123,
+      "unresolved": 0.014,
+      "top20_variant_share": 0.8,
+      "median_lift_variant": 12.371,
+      "median_lift_cross_sell": 8.604
+    },
+    {
+      "rule_set": "all items, reduced min support 0.01",
+      "significant_rules": 984,
+      "variant (same type)": 0.711,
+      "collection (shared design)": 0.041,
+      "cross-sell": 0.243,
+      "unresolved": 0.005,
+      "top20_variant_share": 1.0,
+      "median_lift_variant": 11.466,
+      "median_lift_cross_sell": 12.607
+    }
+  ],
+  "name_similarity_lift_spearman": 0.542,
+  "cross_type_one2one_rules": 43,
+  "product_kmeans_silhouette": 0.333,
+  "product_dbscan_eps": 0.358,
+  "product_knn99": 0.657,
+  "product_clustering": [
+    {
+      "method": "KMeans (k=4)",
+      "clusters": 4,
+      "noise_share": 0.0,
+      "silhouette": 0.333,
+      "sizes": [
+        1156,
+        1116,
+        946,
+        689
+      ]
+    },
+    {
+      "method": "Agglomerative Ward (k=4)",
+      "clusters": 4,
+      "noise_share": 0.0,
+      "silhouette": 0.243,
+      "sizes": [
+        1470,
+        1022,
+        835,
+        580
+      ]
+    },
+    {
+      "method": "DBSCAN (v1 eps=1.0)",
+      "clusters": 2,
+      "noise_share": 0.001,
+      "silhouette": 0.567,
+      "sizes": [
+        3897,
+        6
+      ]
+    },
+    {
+      "method": "DBSCAN (k-distance knee eps=0.36)",
+      "clusters": 6,
+      "noise_share": 0.03,
+      "silhouette": 0.123,
+      "sizes": [
+        3563,
+        204,
+        7,
+        6,
+        4,
+        4
+      ]
+    }
+  ],
+  "forecast_diag": {
+    "trading_days": 291,
+    "train": "2010-12-17 .. 2011-10-02",
+    "test": "2011-10-03 .. 2011-12-09",
+    "test_days": 59,
+    "train_mean": 55.7,
+    "test_mean": 93.8,
+    "train_max": 110,
+    "test_days_above_train_max": 15,
+    "test_months_unseen_in_train": [
+      11
+    ]
+  },
+  "forecast_table": [
+    {
+      "model": "Baseline: training mean",
+      "target": "-",
+      "MAE": 40.27,
+      "RMSE": 45.23,
+      "R2": -2.44
+    },
+    {
+      "model": "Baseline: previous day",
+      "target": "-",
+      "MAE": 20.7,
+      "RMSE": 26.72,
+      "R2": -0.2
+    },
+    {
+      "model": "Baseline: same weekday last week",
+      "target": "-",
+      "MAE": 14.68,
+      "RMSE": 20.61,
+      "R2": 0.28
+    },
+    {
+      "model": "Baseline: trailing 7-day mean",
+      "target": "-",
+      "MAE": 16.45,
+      "RMSE": 21.49,
+      "R2": 0.22
+    },
+    {
+      "model": "Linear Regression",
+      "target": "level",
+      "MAE": 17.85,
+      "RMSE": 23.09,
+      "R2": 0.1
+    },
+    {
+      "model": "Random Forest",
+      "target": "level",
+      "MAE": 24.38,
+      "RMSE": 29.55,
+      "R2": -0.47
+    },
+    {
+      "model": "Gradient Boosting",
+      "target": "level",
+      "MAE": 22.41,
+      "RMSE": 27.42,
+      "R2": -0.26
+    },
+    {
+      "model": "XGBoost",
+      "target": "level",
+      "MAE": 30.27,
+      "RMSE": 36.31,
+      "R2": -1.22
+    },
+    {
+      "model": "LightGBM",
+      "target": "level",
+      "MAE": 27.34,
+      "RMSE": 32.45,
+      "R2": -0.77
+    },
+    {
+      "model": "Linear Regression",
+      "target": "detrended",
+      "MAE": 17.85,
+      "RMSE": 23.09,
+      "R2": 0.1
+    },
+    {
+      "model": "Random Forest",
+      "target": "detrended",
+      "MAE": 18.28,
+      "RMSE": 22.58,
+      "R2": 0.14
+    },
+    {
+      "model": "Gradient Boosting",
+      "target": "detrended",
+      "MAE": 13.86,
+      "RMSE": 18.93,
+      "R2": 0.4
+    },
+    {
+      "model": "XGBoost",
+      "target": "detrended",
+      "MAE": 24.31,
+      "RMSE": 28.94,
+      "R2": -0.41
+    },
+    {
+      "model": "LightGBM",
+      "target": "detrended",
+      "MAE": 18.1,
+      "RMSE": 22.4,
+      "R2": 0.16
+    }
+  ],
+  "forecast_best": "Gradient Boosting (detrended)",
+  "forecast_rolling_origin": [
+    {
+      "model": "Random Forest (detrended)",
+      "mean": 13.83,
+      "std": 3.64,
+      "min": 9.7,
+      "max": 19.54,
+      "folds_won": 0
+    },
+    {
+      "model": "Gradient Boosting (detrended)",
+      "mean": 14.15,
+      "std": 3.39,
+      "min": 10.83,
+      "max": 18.94,
+      "folds_won": 1
+    },
+    {
+      "model": "Baseline: same weekday last week",
+      "mean": 14.18,
+      "std": 2.37,
+      "min": 12.3,
+      "max": 17.9,
+      "folds_won": 1
+    },
+    {
+      "model": "Linear Regression (level)",
+      "mean": 14.44,
+      "std": 6.12,
+      "min": 7.71,
+      "max": 24.03,
+      "folds_won": 1
+    },
+    {
+      "model": "Baseline: trailing 7-day mean",
+      "mean": 15.16,
+      "std": 3.7,
+      "min": 12.39,
+      "max": 20.34,
+      "folds_won": 2
+    }
+  ],
+  "churn_v1_auc_reproduced": 0.779,
+  "churn_cohorts": [
+    {
+      "cohort": "train",
+      "cutoff": "2011-06-13",
+      "label_window": "2011-06-13 .. 2011-09-10",
+      "customers": "2819",
+      "churn_rate": "0.5235899255054984"
+    },
+    {
+      "cohort": "test (out-of-time)",
+      "cutoff": "2011-09-11",
+      "label_window": "2011-09-11 .. 2011-12-09",
+      "customers": "3368",
+      "churn_rate": "0.43022565320665085"
+    }
+  ],
+  "churn_best_model": "Logistic Regression",
+  "churn_models": [
+    {
+      "features": "v1 features",
+      "model": "Logistic Regression",
+      "cv_auc": 0.751,
+      "cv_auc_sd": 0.02,
+      "test_auc": 0.734,
+      "test_accuracy": 0.672,
+      "test_precision": 0.596,
+      "test_recall": 0.736,
+      "test_f1": 0.659
+    },
+    {
+      "features": "v1 features",
+      "model": "Naive Bayes (Gaussian)",
+      "cv_auc": 0.743,
+      "cv_auc_sd": 0.024,
+      "test_auc": 0.734,
+      "test_accuracy": 0.668,
+      "test_precision": 0.588,
+      "test_recall": 0.765,
+      "test_f1": 0.665
+    },
+    {
+      "features": "v1 features",
+      "model": "Decision Tree (pruned, 1-SE)",
+      "cv_auc": 0.696,
+      "cv_auc_sd": 0.023,
+      "test_auc": 0.678,
+      "test_accuracy": 0.66,
+      "test_precision": 0.575,
+      "test_recall": 0.808,
+      "test_f1": 0.672
+    },
+    {
+      "features": "v1 features",
+      "model": "Random Forest",
+      "cv_auc": 0.74,
+      "cv_auc_sd": 0.017,
+      "test_auc": 0.733,
+      "test_accuracy": 0.673,
+      "test_precision": 0.595,
+      "test_recall": 0.749,
+      "test_f1": 0.663
+    },
+    {
+      "features": "v1 features",
+      "model": "AdaBoost (stumps)",
+      "cv_auc": 0.748,
+      "cv_auc_sd": 0.02,
+      "test_auc": 0.731,
+      "test_accuracy": 0.669,
+      "test_precision": 0.59,
+      "test_recall": 0.758,
+      "test_f1": 0.663
+    },
+    {
+      "features": "v1 features",
+      "model": "Gradient Boosting",
+      "cv_auc": 0.746,
+      "cv_auc_sd": 0.018,
+      "test_auc": 0.734,
+      "test_accuracy": 0.673,
+      "test_precision": 0.596,
+      "test_recall": 0.743,
+      "test_f1": 0.661
+    },
+    {
+      "features": "v1 features",
+      "model": "XGBoost",
+      "cv_auc": 0.742,
+      "cv_auc_sd": 0.018,
+      "test_auc": 0.733,
+      "test_accuracy": 0.673,
+      "test_precision": 0.596,
+      "test_recall": 0.746,
+      "test_f1": 0.663
+    },
+    {
+      "features": "v1 features",
+      "model": "LightGBM",
+      "cv_auc": 0.731,
+      "cv_auc_sd": 0.02,
+      "test_auc": 0.731,
+      "test_accuracy": 0.675,
+      "test_precision": 0.597,
+      "test_recall": 0.749,
+      "test_f1": 0.665
+    },
+    {
+      "features": "v1 features",
+      "model": "SVM (RBF)",
+      "cv_auc": 0.751,
+      "cv_auc_sd": 0.02,
+      "test_auc": 0.737,
+      "test_accuracy": 0.668,
+      "test_precision": 0.582,
+      "test_recall": 0.807,
+      "test_f1": 0.677
+    },
+    {
+      "features": "v1 features",
+      "model": "MLP (early stopping)",
+      "cv_auc": 0.742,
+      "cv_auc_sd": 0.016,
+      "test_auc": 0.732,
+      "test_accuracy": 0.669,
+      "test_precision": 0.592,
+      "test_recall": 0.742,
+      "test_f1": 0.658
+    },
+    {
+      "features": "full features",
+      "model": "Logistic Regression",
+      "cv_auc": 0.754,
+      "cv_auc_sd": 0.019,
+      "test_auc": 0.738,
+      "test_accuracy": 0.664,
+      "test_precision": 0.583,
+      "test_recall": 0.767,
+      "test_f1": 0.663
+    },
+    {
+      "features": "full features",
+      "model": "Naive Bayes (Gaussian)",
+      "cv_auc": 0.749,
+      "cv_auc_sd": 0.027,
+      "test_auc": 0.741,
+      "test_accuracy": 0.662,
+      "test_precision": 0.579,
+      "test_recall": 0.785,
+      "test_f1": 0.667
+    },
+    {
+      "features": "full features",
+      "model": "Decision Tree (pruned, 1-SE)",
+      "cv_auc": 0.698,
+      "cv_auc_sd": 0.024,
+      "test_auc": 0.678,
+      "test_accuracy": 0.66,
+      "test_precision": 0.575,
+      "test_recall": 0.808,
+      "test_f1": 0.672
+    },
+    {
+      "features": "full features",
+      "model": "Random Forest",
+      "cv_auc": 0.749,
+      "cv_auc_sd": 0.02,
+      "test_auc": 0.737,
+      "test_accuracy": 0.665,
+      "test_precision": 0.58,
+      "test_recall": 0.803,
+      "test_f1": 0.673
+    },
+    {
+      "features": "full features",
+      "model": "AdaBoost (stumps)",
+      "cv_auc": 0.753,
+      "cv_auc_sd": 0.021,
+      "test_auc": 0.735,
+      "test_accuracy": 0.671,
+      "test_precision": 0.591,
+      "test_recall": 0.765,
+      "test_f1": 0.667
+    },
+    {
+      "features": "full features",
+      "model": "Gradient Boosting",
+      "cv_auc": 0.753,
+      "cv_auc_sd": 0.022,
+      "test_auc": 0.739,
+      "test_accuracy": 0.659,
+      "test_precision": 0.574,
+      "test_recall": 0.812,
+      "test_f1": 0.672
+    },
+    {
+      "features": "full features",
+      "model": "XGBoost",
+      "cv_auc": 0.75,
+      "cv_auc_sd": 0.022,
+      "test_auc": 0.737,
+      "test_accuracy": 0.659,
+      "test_precision": 0.573,
+      "test_recall": 0.823,
+      "test_f1": 0.675
+    },
+    {
+      "features": "full features",
+      "model": "LightGBM",
+      "cv_auc": 0.74,
+      "cv_auc_sd": 0.024,
+      "test_auc": 0.734,
+      "test_accuracy": 0.657,
+      "test_precision": 0.571,
+      "test_recall": 0.812,
+      "test_f1": 0.67
+    },
+    {
+      "features": "full features",
+      "model": "SVM (RBF)",
+      "cv_auc": 0.753,
+      "cv_auc_sd": 0.02,
+      "test_auc": 0.737,
+      "test_accuracy": 0.663,
+      "test_precision": 0.577,
+      "test_recall": 0.812,
+      "test_f1": 0.675
+    },
+    {
+      "features": "full features",
+      "model": "MLP (early stopping)",
+      "cv_auc": 0.747,
+      "cv_auc_sd": 0.026,
+      "test_auc": 0.734,
+      "test_accuracy": 0.662,
+      "test_precision": 0.58,
+      "test_recall": 0.772,
+      "test_f1": 0.663
+    }
+  ],
+  "churn_tree_leaves": 2,
+  "churn_policy_model": "Logistic Regression",
+  "churn_policy_profit": {
+    "contact nobody": {
+      "contacted": 0.0,
+      "profit_per_customer": 0.0
+    },
+    "contact everyone": {
+      "contacted": 1.0,
+      "profit_per_customer": 5.396
+    },
+    "default threshold p >= 0.5": {
+      "contacted": 0.566,
+      "profit_per_customer": 1.999
+    },
+    "top 30% by churn score": {
+      "contacted": 0.3,
+      "profit_per_customer": 0.475
+    },
+    "expected-profit rule p*b > c": {
+      "contacted": 0.926,
+      "profit_per_customer": 5.45
+    }
+  },
+  "churn_top_decile_lift": 1.52,
+  "churn_top30_captured": 0.448,
+  "churn_by_segment": {
+    "Core VIP": {
+      "customers": 500,
+      "churn_rate": 0.066
+    },
+    "Active": {
+      "customers": 999,
+      "churn_rate": 0.315
+    },
+    "Regular": {
+      "customers": 631,
+      "churn_rate": 0.526
+    },
+    "Churned / Low-value": {
+      "customers": 1238,
+      "churn_rate": 0.621
+    }
+  }
+}

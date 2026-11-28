@@ -1,0 +1,16 @@
+# Local cache rebuilt automatically by notebooks/online_retail_mining_v2.ipynb (~31 MB)
+notebooks/outputs/cache/
+
+# Derived archives (rebuild from paper/latex/ or re-download from icml.cc)
+paper/overleaf_upload.zip
+paper/icml2026/icml2026.zip
+
+# Python / Jupyter / LaTeX by-products
+__pycache__/
+.ipynb_checkpoints/
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.synctex.gz

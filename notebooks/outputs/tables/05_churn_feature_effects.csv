@@ -1,0 +1,14 @@
+﻿feature,lr_std_coef,perm_importance_best
+F_recent,-0.3551,0.0218
+Frequency,-0.8057,0.1275
+M_recent,0.062,-0.0001
+Monetary,-0.3686,0.0214
+Recency,0.0249,0.0005
+Tenure,0.0103,0.0002
+avg_hour,0.0907,0.0
+avg_order_value,-0.0359,-0.0005
+is_uk,-0.0396,0.0002
+lines_per_order,-0.3596,0.0286
+n_products,0.32,0.0033
+refund_ratio,0.0658,0.0002
+weekend_ratio,-0.0573,-0.0001

@@ -1,0 +1,9 @@
+﻿item,draft (v1),v2
+RFM silhouette (k=4),"0.380, called 'well-separated'","0.381: weak structure, could be artificial"
+Core VIP revenue share,'disproportionate' (no number),12.7% of customers -> 62.4% of revenue
+Basket population N,"14,403 (orders with a top-100 item)","17,901 (all UK orders)"
+"Rules, top-100 setting","159, max lift 15.18","73, max lift 17.92"
+"Rule classes (significant, reduced support)",'actionable cross-selling bundles',variant 71% / collection 4% / cross-sell 24%; top-20 by lift: 100% variants
+Product DBSCAN,eps=1.0: 1 cluster + 8 noise -> 'not density-separable',"eps=1.0 exceeds the 99th pct 4-NN distance (0.66); knee eps=0.36: 6 clusters, silhouette 0.12"
+Best forecast vs naive,LR MAE 18.59 vs training mean 40.72 ('54% better'),80/20: Gradient Boosting (detrended) 13.86 vs same-weekday naive 14.68; rolling-origin: best Random Forest (detrended) 13.8±3.6 vs naive 14.2±2.4
+Churn AUC,0.796 (features overlap the label window),"Logistic Regression: CV 0.754, out-of-time test 0.738"

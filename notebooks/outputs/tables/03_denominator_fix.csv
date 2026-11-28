@@ -1,0 +1,3 @@
+﻿population,N,rules,max_lift,median_support
+v1: orders containing a top-100 item,14403,156,15.1799,0.024
+v2: all UK orders (F3),17901,73,17.9229,0.0258

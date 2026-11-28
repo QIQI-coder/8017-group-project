@@ -1,0 +1,5 @@
+﻿method,silhouette_cosine,largest_type,median_type,types spanned: charlotte bag,types spanned: regency teacup,types spanned: lunch box,types spanned: jumbo bag,types spanned: alarm clock,types spanned: t-light holder,types spanned: cake cases,types spanned: regency
+kmeans k=60,0.35607034849734504,1227,39,1,1,2,2,2,3,1,8
+bisecting k=40,0.2358009344330734,162,100,1,1,2,2,1,1,4,7
+bisecting k=60,0.25037324568371744,113,71,1,1,2,2,1,1,4,7
+bisecting k=80,0.2985477822256728,95,46,1,1,2,2,1,1,4,7
