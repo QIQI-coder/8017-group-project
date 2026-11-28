@@ -1,0 +1,7 @@
+﻿Model,MAE,RMSE,R2
+Baseline (mean),40.72,45.59,-2.5
+Linear Regression,18.59,23.97,0.03
+Random Forest,26.25,31.62,-0.68
+Gradient Boosting,25.18,30.47,-0.56
+XGBoost,27.67,32.38,-0.76
+LightGBM,29.48,34.93,-1.05
