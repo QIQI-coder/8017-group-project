@@ -415,10 +415,11 @@ $c$ the cost per contact and $b_i = s\,m\,v_i$ the expected gain from contacting
 $s$, gross margin $m=0.3$ and $v_i$ an estimate of the customer's 90-day spend. We compute $v_i$ by dividing cumulative 
 spend before the cutoff by the greater of observed tenure in days and 90, then multiplying by 90. These parameters are 
 illustrative assumptions, not data. \Cref{tab:profit} reports estimated net profit on the test cohort under the assumed 
-campaign parameters. When contacts are cheap and effective, contacting almost everyone is optimal and the model adds 
-little; when they are expensive or rarely work, contacting everyone loses money while the expected-profit rule stays 
-profitable. Ranking alone (top 30\%) is worse than the rule in both scenarios, because the value at stake $v_i$ varies 
-widely between customers.
+campaign parameters. In scenario A, the expected-profit rule adds little over contacting everyone. In scenario B, it 
+yields positive estimated net profit, while contacting everyone yields an estimated loss. At a fixed 30\% contact
+budget, ranking by churn probability reached 44.7\% of customers who did not repurchase, compared with 29.3\% for 
+ranking by estimated net benefit. The net-benefit ranking yielded higher estimated net profit in both scenarios 
+(\cref{tab:fixed-contact-budget} in Appendix~\ref{app:churn}).
 
 \begin{table}[t]
 \caption{Estimated net profit per test-cohort customer (\pounds) of contact policies under two illustrative scenarios
@@ -680,7 +681,7 @@ $s=0.05$ and $c=\pounds5$. Logistic-regression coefficients (standardised) confi
 spend $-0.37$, lines per order $-0.36$, orders in the last 90 days $-0.36$, distinct products $+0.32$; recency adds
 almost nothing once frequency is known ($+0.03$). \Cref{fig:roc} shows the ROC and cumulative-gains curves.
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
 \begin{subfigure}{0.45\textwidth}
   \includegraphics[width=\textwidth]{figures/05_churn_roc.png}
@@ -692,6 +693,34 @@ almost nothing once frequency is known ($+0.03$). \Cref{fig:roc} shows the ROC a
 \caption{Out-of-time ROC curves (left; grey: other models) and cumulative gains of logistic regression (right).}
 \label{fig:roc}
 \end{figure}
+
+\textbf{Retention under a fixed contact budget.} We compared two ways to
+select 1{,}010 of the 3{,}368 test-cohort customers, a budget of approximately
+30\%. The first ranked customers by the logistic regression churn probability
+$p_i$. The second ranked them by estimated net benefit $p_i b_i-c$ using the
+same assumptions as in \cref{tab:profit}. For each policy, we used the observed
+90-day churn labels to estimate net profit under scenarios A and B. 
+\Cref{tab:fixed-contact-budget} reports coverage and estimated net profit 
+for both rankings at the same contact budget.
+
+\begin{table}[h]
+\centering
+\caption{Retention policies at a fixed contact budget. Percentages in the
+third column are the share of all 1{,}449 customers with no repeat purchase
+in the test cohort. The last two columns give estimated net profit in
+pounds per test-cohort customer under the assumptions of scenarios A and B
+in \cref{tab:profit}.}
+\label{tab:fixed-contact-budget}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Ranking criterion & Contacts & Churners reached & Scenario A & Scenario B \\
+\midrule
+Churn probability & 1,010 & 648 (44.7\%) & 0.47 & $-1.14$ \\
+Estimated net benefit & 1,010 & 425 (29.3\%) & 4.40 & 0.17 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Changes from the Earlier Draft}
 \label{app:changes}
