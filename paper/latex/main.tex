@@ -412,14 +412,16 @@ is unaffected by this prior shift.
 rate (lift 1.52) and the top 30\% capture 45\% of churners. Whether to act is an economic decision. Following the
 expected-profit rule, we contact customer $i$ if $p_i b_i > c$, where $p_i$ is the predicted churn probability,
 $c$ the cost per contact and $b_i = s\,m\,v_i$ the expected gain from contacting a would-be churner, with save rate
-$s$, gross margin $m=0.3$ and $v_i$ the customer's historical 90-day spend. These parameters are illustrative
-assumptions, not data. \Cref{tab:profit} reports realised profit on the test cohort. When contacts are cheap and
-effective, contacting almost everyone is optimal and the model adds little; when they are expensive or rarely
-work, contacting everyone loses money while the expected-profit rule stays profitable. Ranking alone (top 30\%)
-is worse than the rule in both scenarios, because the value at stake $v_i$ varies widely between customers.
+$s$, gross margin $m=0.3$ and $v_i$ an estimate of the customer's 90-day spend. We compute $v_i$ by dividing cumulative 
+spend before the cutoff by the greater of observed tenure in days and 90, then multiplying by 90. These parameters are 
+illustrative assumptions, not data. \Cref{tab:profit} reports estimated net profit on the test cohort under the assumed 
+campaign parameters. When contacts are cheap and effective, contacting almost everyone is optimal and the model adds 
+little; when they are expensive or rarely work, contacting everyone loses money while the expected-profit rule stays 
+profitable. Ranking alone (top 30\%) is worse than the rule in both scenarios, because the value at stake $v_i$ varies 
+widely between customers.
 
 \begin{table}[t]
-\caption{Realised profit per test-cohort customer (\pounds) of contact policies under two illustrative scenarios
+\caption{Estimated net profit per test-cohort customer (\pounds) of contact policies under two illustrative scenarios
 (A: $c=\pounds2$, $s=0.15$; B: $c=\pounds5$, $s=0.05$). Scores from logistic regression.}
 \label{tab:profit}
 \vskip 0.1in
@@ -437,10 +439,22 @@ Expected-profit rule $p_i b_i > c$ & \textbf{5.45} & \textbf{0.48} \\
 \end{tabular}
 \end{table}
 
-\textbf{External validation of the segments.} Fitting the RFM segments on the training cohort and applying them at
-the test cutoff, the 90-day churn rate rises monotonically from Core VIP (6.6\%) through Active (31.5\%) and
-Regular (52.6\%) to Churned/Low-value (62.1\%). The managerial partition of \cref{sec:segmentation} is thus
-predictive of future behaviour even though its internal cluster structure is weak.
+\textbf{Churn across RFM segments.} We fitted the RFM partition on the training
+cohort and applied it at the test cutoff. The share of customers making no
+repeat purchase in the next 90 days ranged from 6.6\% in Core VIP to 62.1\%
+in Churned/Low-value. The latter segment accounted for 769 of the 1,449
+customers with no repeat purchase (53.1\%), compared with 33 in Core VIP
+(\cref{fig:churn_by_segment}). The segments differed in subsequent purchase
+behaviour despite weak internal cluster structure.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{figures/05_churn_by_segment.png}
+\caption{Customers with no repeat purchase in the 90-day test window by RFM
+segment. Labels show the count and the percentage within each segment.
+Of the 3,368 customers in the test cohort, 1,449 made no repeat purchase.}
+\label{fig:churn_by_segment}
+\end{figure}
 
 % =====================================================================================
 \section{Discussion}
