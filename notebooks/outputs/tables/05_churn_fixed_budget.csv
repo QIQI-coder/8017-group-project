@@ -1,0 +1,5 @@
+﻿scenario,strategy,contacts,churners_reached,share_of_churners_reached,estimated_net_profit_gbp,estimated_net_profit_per_test_customer_gbp
+A,Highest churn probability,1010,648,0.447205,1597.870279,0.474427
+A,Highest estimated net benefit,1010,425,0.293306,14813.347289,4.398262
+B,Highest churn probability,1010,648,0.447205,-3844.04324,-1.141343
+B,Highest estimated net benefit,1010,425,0.293306,561.115763,0.166602
