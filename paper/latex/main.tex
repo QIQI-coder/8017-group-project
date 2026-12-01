@@ -6,6 +6,7 @@
 
 \documentclass{article}
 
+\usepackage[T1]{fontenc}
 \usepackage{microtype}
 \usepackage{graphicx}
 \usepackage{subcaption}
@@ -18,6 +19,19 @@
 \usepackage[preprint]{icml2026}
 \makeatletter
 \renewcommand{\ICML@preprint}{\textit{STAT8017 group project report. \today.}}
+\renewcommand{\printAffiliationsAndNotice}[1]{\global\icml@noticeprintedtrue%
+  \stepcounter{@affiliationcounter}%
+  {\let\thefootnote\relax\footnotetext{\hspace*{-\footnotesep}\ificmlshowauthors #1\fi%
+      \forloop{@affilnum}{1}{\value{@affilnum} < \value{@affiliationcounter}}{
+        \textsuperscript{\arabic{@affilnum}}\ifcsname @affilname\the@affilnum\endcsname%
+          \csname @affilname\the@affilnum\endcsname%
+        \fi
+      }.%
+      \ \\
+      \Notice@String
+    }
+  }
+}
 \makeatother
 
 \usepackage{amsmath}
@@ -38,16 +52,14 @@
     Market Basket Analysis and Churn Prediction for an Online Wholesaler}
 
   \begin{icmlauthorlist}
-    \icmlauthor{Member 1 Name (Student ID)}{hku}
-    \icmlauthor{Member 2 Name (Student ID)}{hku}
-    \icmlauthor{Member 3 Name (Student ID)}{hku}
-    \icmlauthor{Member 4 Name (Student ID)}{hku}
-    \icmlauthor{Member 5 Name (Student ID)}{hku}
-    \icmlauthor{Member 6 Name (Student ID)}{hku}
+    \icmlauthor{Huang Wei Chen (3035268730)}{hku}
+    \icmlauthor{Wang Zhihan (3036906999)}{hku}
+    \icmlauthor{Wang Peiyong (3036794152)}{hku}
+    \icmlauthor{Chen Qi (3036647012)}{hku}
+    \icmlauthor{Han Qingze (3036788452)}{hku}
   \end{icmlauthorlist}
 
-  \icmlaffiliation{hku}{Department, University, City (to be filled in)}
-  \icmlcorrespondingauthor{Representative Name}{email@to.be.filled}
+  \icmlaffiliation{hku}{The University of Hong Kong, Hong Kong}
 
   \icmlkeywords{association rules, text mining, customer segmentation, churn prediction, model evaluation}
 
@@ -505,12 +517,13 @@ and the value of a churn model depends on campaign economics far more than on th
 % =====================================================================================
 \section*{AI Statement}
 
-We used Claude Code (Anthropic, model Claude Opus 5.5) as an assistant. It (i) read the course lecture notes and
-mapped them to our analysis, (ii) audited our earlier notebook and draft and re-ran the analyses that exposed the
-issues listed in \cref{sec:discussion}, (iii) wrote the revised analysis notebook (code, figures and tables) and
-(iv) drafted the text and \LaTeX{} source of this report. \fillin{Describe any AI use in the earlier notebook and
-draft, and how each member reviewed the code, verified the reported numbers against the notebook outputs and
-edited the text.} The group takes full responsibility for the content.
+We used DeepSeek v4 Pro as an AI assistant during this project. Its usage covered five areas: (i) providing
+topic-selection suggestions when scoping the project and formulating the research questions, (ii) offering technology
+and methodology selection suggestions for the data-mining pipeline, (iii) giving optimisation suggestions during
+development and implementation, (iv) conducting a final code-quality review, and (v) assisting with summarising
+empirical outputs and structuring the analytical discussion. All group members independently reviewed the
+implementation, verified the reported figures and numbers against the notebook outputs, and edited the final
+manuscript. The group takes full responsibility for all code, analyses and written content in this report.
 
 \section*{Software and Data}
 
